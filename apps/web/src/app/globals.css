@@ -1,0 +1,104 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,800&family=Jost:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=Playfair+Display:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-headline: 'Barlow Condensed', sans-serif;
+    --font-body: 'Jost', sans-serif;
+    --font-label: 'Space Mono', monospace;
+    --font-display: 'Playfair Display', serif;
+  }
+
+  body {
+    @apply bg-background text-on-surface font-body antialiased;
+  }
+
+  * {
+    @apply border-outline-variant;
+  }
+}
+
+@layer components {
+  /* Sidebar */
+  .sidebar-nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-body font-medium
+           text-gold-muted transition-all duration-200 cursor-pointer
+           hover:bg-primary-container hover:text-on-primary;
+  }
+
+  .sidebar-nav-item.active {
+    @apply bg-primary-container text-on-primary border-l-2 border-secondary;
+  }
+
+  /* Cards */
+  .card {
+    @apply bg-surface-container-low rounded-2xl border border-outline-variant;
+  }
+
+  .card-elevated {
+    @apply bg-surface-container-low rounded-2xl shadow-sm;
+  }
+
+  /* Status badges */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-label font-bold;
+  }
+
+  .badge-checked-in {
+    @apply badge bg-primary-container text-on-primary;
+  }
+
+  .badge-confirmed {
+    @apply badge bg-secondary-fixed text-on-surface;
+  }
+
+  .badge-checked-out {
+    @apply badge bg-surface-variant text-on-surface-variant;
+  }
+
+  .badge-cancelled {
+    @apply badge bg-error-container text-error;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply px-4 py-2 bg-primary text-on-primary rounded-xl font-body font-medium text-sm
+           transition-all duration-200 hover:bg-primary-container active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 bg-secondary-container text-on-surface rounded-xl font-body font-medium text-sm
+           transition-all duration-200 hover:bg-secondary-fixed active:scale-95;
+  }
+
+  .btn-ghost {
+    @apply px-4 py-2 text-on-surface-variant rounded-xl font-body font-medium text-sm
+           transition-all duration-200 hover:bg-surface-container active:scale-95;
+  }
+
+  /* Two-tone text (rooms page headline) */
+  .two-tone-text {
+    background: linear-gradient(to bottom, #0d2b2b 50%, #7d5700 50%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Beacon ring (beacon animation) */
+  .beacon-ring {
+    @apply animate-beacon-pulse;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
