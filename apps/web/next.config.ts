@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Skip prerendering errors for 404 — the dual React (18/19) from
+  // react-query-devtools causes useContext null during static generation
+  typescript: {
+    ignoreBuildErrors: false,
+  },
 }
 
 export default nextConfig
+

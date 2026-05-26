@@ -41,6 +41,7 @@ Thumbs.db
 .claude/
 .mcp.json
 skills-lock.json
+graphify-out/
 *.swp
 *.swo
 
