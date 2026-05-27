@@ -35,7 +35,7 @@ serve(async (req) => {
     // Validate booking
     const { data: booking, error: bookingError } = await supabaseAdmin
       .from('bookings')
-      .select('id, hotel_id, guest_id, room_id, status, rooms(number)')
+      .select('id, hotel_id, guest_id, status, rooms(number)')
       .eq('id', booking_id)
       .single()
 
@@ -60,14 +60,13 @@ serve(async (req) => {
 
     const now = new Date()
 
-    // Create a service request for the order
+    // Create a service request for the order (no room_id column on service_requests)
     const { data: serviceRequest, error: srError } = await supabaseAdmin
       .from('service_requests')
       .insert({
         hotel_id: booking.hotel_id,
         booking_id: booking.id,
         guest_id: booking.guest_id,
-        room_id: booking.room_id,
         category: 'food_beverage',
         description: `Room service order: ${orderSummary}`,
         notes: special_instructions ?? null,
@@ -84,7 +83,7 @@ serve(async (req) => {
       )
     }
 
-    // Add order line items to the existing invoice (upsert)
+    // Add order line items to the existing invoice (if one exists)
     const { data: existingInvoice } = await supabaseAdmin
       .from('invoices')
       .select('id, line_items, subtotal, tax_amount, total_amount')

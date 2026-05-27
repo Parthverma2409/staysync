@@ -50,7 +50,7 @@ serve(async (req) => {
     // Validate staff member exists in same hotel
     const { data: staff, error: staffError } = await supabaseAdmin
       .from('staff')
-      .select('id, hotel_id, name, role')
+      .select('id, hotel_id, full_name, role')
       .eq('id', staff_id)
       .single()
 
@@ -79,7 +79,7 @@ serve(async (req) => {
       .from('housekeeping_tasks')
       .update(updatePayload)
       .eq('id', task_id)
-      .select('*, staff:assigned_to(id, name, role)')
+      .select('*, staff:assigned_to(id, full_name, role)')
       .single()
 
     if (updateError) {

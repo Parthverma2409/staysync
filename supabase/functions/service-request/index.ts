@@ -54,7 +54,6 @@ serve(async (req) => {
         hotel_id: booking.hotel_id,
         booking_id: booking.id,
         guest_id: booking.guest_id,
-        room_id: booking.room_id,
         category,
         description,
         priority,
