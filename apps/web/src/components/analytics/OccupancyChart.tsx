@@ -33,13 +33,15 @@ export function OccupancyChart() {
         d.setDate(d.getDate() - i)
         const dateStr = d.toISOString().split('T')[0]
 
+        // Count bookings where the guest was actually occupying a room on this date
+        // (regardless of current status — includes checked_out historical stays)
         const { count: occupied } = await supabase
           .from('bookings')
           .select('*', { count: 'exact', head: true })
           .eq('hotel_id', DEMO_HOTEL_ID)
-          .eq('status', 'checked_in')
+          .in('status', ['checked_in', 'checked_out'])
           .lte('check_in_date', dateStr)
-          .gte('check_out_date', dateStr)
+          .gt('check_out_date', dateStr)
 
         const rate = totalRooms && totalRooms > 0
           ? Math.round(((occupied ?? 0) / totalRooms) * 100)
