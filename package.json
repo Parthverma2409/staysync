@@ -15,8 +15,8 @@
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
-    "turbo": "^2.3.0",
     "prettier": "^3.4.2",
+    "turbo": "^2.3.0",
     "typescript": "^5.7.2"
   },
   "engines": {
@@ -25,9 +25,9 @@
   },
   "packageManager": "npm@10.9.0",
   "overrides": {
-    "react": "$react",
-    "react-dom": "$react-dom",
-    "@types/react": "$@types/react",
-    "@types/react-dom": "$@types/react-dom"
+    "react": "19.2.5",
+    "react-dom": "19.2.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
   }
 }
