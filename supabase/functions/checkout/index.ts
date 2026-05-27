@@ -85,7 +85,7 @@ serve(async (req) => {
         total_amount: total,
         status: 'open',
         updated_at: now.toISOString(),
-      })
+      }, { onConflict: 'booking_id' })
 
     // Create housekeeping checkout clean task
     await supabaseAdmin

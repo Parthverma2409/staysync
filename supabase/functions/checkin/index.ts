@@ -25,7 +25,7 @@ serve(async (req) => {
     // Get and validate booking
     const { data: booking, error: bookingError } = await supabaseAdmin
       .from('bookings')
-      .select('*, rooms(status)')
+      .select('*, rooms(number, status, base_price_per_night)')
       .eq('id', booking_id)
       .single()
 
@@ -68,27 +68,19 @@ serve(async (req) => {
       .update({ status: 'occupied' })
       .eq('id', booking.room_id)
 
-    // Create initial invoice record
-    const nightlyRate = booking.rooms?.base_price_per_night ?? 0
-    // (line items added as charges accumulate)
+    // Create initial open invoice (amounts finalized at checkout)
     await supabaseAdmin
       .from('invoices')
       .upsert({
         hotel_id: booking.hotel_id,
         booking_id: booking.id,
         guest_id: booking.guest_id,
-        line_items: [{
-          description: `Room ${booking.room_id} — nightly rate`,
-          quantity: 1,
-          unit_price: nightlyRate,
-          total: nightlyRate,
-          date: new Date().toISOString().split('T')[0],
-        }],
-        subtotal: nightlyRate,
-        tax_amount: nightlyRate * 0.12,
-        total_amount: nightlyRate * 1.12,
+        line_items: [],
+        subtotal: 0,
+        tax_amount: 0,
+        total_amount: 0,
         status: 'open',
-      })
+      }, { onConflict: 'booking_id' })
 
     return new Response(
       JSON.stringify({

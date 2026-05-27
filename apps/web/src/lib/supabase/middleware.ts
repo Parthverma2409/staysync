@@ -29,15 +29,18 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
-  // Redirect unauthenticated users to /auth (except for /auth itself)
-  if (!user && !pathname.startsWith('/auth')) {
+  // Public routes — no auth required
+  const isPublic = pathname.startsWith('/auth') || pathname.startsWith('/guest')
+
+  // Redirect unauthenticated users to /auth (except public routes)
+  if (!user && !isPublic) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth'
     return NextResponse.redirect(url)
   }
 
   // Redirect authenticated users away from /auth
-  if (user && pathname.startsWith('/auth')) {
+  if (user && pathname.startsWith('/auth') && !pathname.startsWith('/guest')) {
     const url = request.nextUrl.clone()
     url.pathname = '/overview'
     return NextResponse.redirect(url)

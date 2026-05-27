@@ -49,14 +49,15 @@ serve(async (req) => {
       .limit(1)
       .single()
 
-    if (invoice) {
+    // Return existing invoice only if it has real amounts (not the $0 placeholder from checkin)
+    if (invoice && Number(invoice.total_amount) > 0) {
       return new Response(
         JSON.stringify({ data: { invoice, booking } }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
 
-    // No invoice yet — generate a preview (not persisted)
+    // No invoice yet, or invoice is $0 placeholder — generate a calculated preview
     const now = new Date()
     const checkIn = new Date(booking.actual_check_in ?? booking.check_in_date)
     const checkOut = booking.actual_check_out
