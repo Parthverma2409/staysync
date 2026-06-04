@@ -56,12 +56,17 @@ interface GuestBookingViewProps {
 export function GuestBookingView({ booking, serviceRequests: initialSRs }: GuestBookingViewProps) {
   const supabase = createClient()
   const [srs, setSRs] = useState(initialSRs)
-  const [activeTab, setActiveTab] = useState<'stay' | 'request' | 'order'>('stay')
+  const [activeTab, setActiveTab] = useState<'stay' | 'request' | 'order' | 'chat'>('stay')
 
   // Service request form
   const [srForm, setSRForm] = useState({ category: 'housekeeping', description: '', priority: 'normal' })
   const [srLoading, setSRLoading] = useState(false)
   const [srMsg, setSRMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  // Chat state
+  const [chatMessages, setChatMessages] = useState<{ role: 'user' | 'assistant'; text: string }[]>([])
+  const [chatInput, setChatInput] = useState('')
+  const [chatLoading, setChatLoading] = useState(false)
 
   // Order form
   const [orderItems, setOrderItems] = useState([{ name: '', quantity: 1, unit_price: 0 }])
@@ -74,6 +79,56 @@ export function GuestBookingView({ booking, serviceRequests: initialSRs }: Guest
   const keyExpiry = booking.digital_key_expires_at
     ? new Date(booking.digital_key_expires_at).toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })
     : null
+
+  async function sendMessage() {
+    if (!chatInput.trim() || chatLoading) return
+    const userText = chatInput.trim()
+    // Capture history before appending new messages — filter out empty streaming placeholders
+    const history = chatMessages
+      .filter(m => m.text.length > 0)
+      .map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }))
+    setChatMessages(prev => [...prev, { role: 'user', text: userText }])
+    setChatInput('')
+    setChatLoading(true)
+    setChatMessages(prev => [...prev, { role: 'assistant', text: '' }])
+
+    try {
+      const res = await fetch('/api/concierge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: booking.id, message: userText, conversation_history: history }),
+      })
+
+      const reader = res.body?.getReader()
+      const decoder = new TextDecoder()
+      if (!reader) return
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        const chunk = decoder.decode(value, { stream: true })
+        const lines = chunk.split('\n')
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue
+          const jsonStr = line.slice(5).trim()
+          if (!jsonStr || jsonStr === '[DONE]') continue
+          try {
+            const parsed = JSON.parse(jsonStr)
+            const text = parsed?.candidates?.[0]?.content?.parts?.[0]?.text
+            if (text) {
+              setChatMessages(prev => {
+                const next = [...prev]
+                next[next.length - 1] = { role: 'assistant', text: next[next.length - 1].text + text }
+                return next
+              })
+            }
+          } catch {}
+        }
+      }
+    } finally {
+      setChatLoading(false)
+    }
+  }
 
   async function submitServiceRequest() {
     if (!srForm.description.trim()) return
@@ -195,6 +250,7 @@ export function GuestBookingView({ booking, serviceRequests: initialSRs }: Guest
               { id: 'stay', label: 'My Stay', icon: 'hotel' },
               { id: 'request', label: 'Request Service', icon: 'room_service' },
               ...(isCheckedIn ? [{ id: 'order', label: 'Order Food', icon: 'restaurant' }] : []),
+              ...(isCheckedIn ? [{ id: 'chat', label: 'AI Concierge', icon: 'support_agent' }] : []),
             ].map(tab => (
               <button
                 key={tab.id}
@@ -324,6 +380,52 @@ export function GuestBookingView({ booking, serviceRequests: initialSRs }: Guest
                     : <span className="material-symbols-outlined text-[16px]">send</span>
                   }
                   Submit Request
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Tab: AI Concierge (checked_in only) */}
+          {activeTab === 'chat' && isCheckedIn && (
+            <div className="card p-5">
+              <h3 className="font-headline font-bold text-lg text-on-surface mb-4">AI Concierge</h3>
+              <div className="space-y-3 mb-4 max-h-80 overflow-y-auto">
+                {chatMessages.length === 0 && (
+                  <p className="font-body text-sm text-on-surface-variant text-center py-8">
+                    Ask me anything about your stay, dining, or local recommendations.
+                  </p>
+                )}
+                {chatMessages.map((msg, i) => (
+                  <div key={i} className={clsx('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+                    <div className={clsx(
+                      'max-w-[80%] rounded-2xl px-4 py-2.5 font-body text-sm',
+                      msg.role === 'user'
+                        ? 'bg-primary text-on-primary rounded-br-sm'
+                        : 'bg-surface-container text-on-surface rounded-bl-sm'
+                    )}>
+                      {msg.text || (chatLoading && i === chatMessages.length - 1
+                        ? <span className="animate-pulse">...</span>
+                        : '')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={e => setChatInput(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && !chatLoading && sendMessage()}
+                  placeholder="Ask the concierge…"
+                  className={clsx(inputCls, 'flex-1')}
+                  disabled={chatLoading}
+                />
+                <button
+                  onClick={sendMessage}
+                  disabled={chatLoading || !chatInput.trim()}
+                  className="px-4 py-2 rounded-xl bg-primary text-on-primary disabled:opacity-40 font-body text-sm"
+                >
+                  Send
                 </button>
               </div>
             </div>

@@ -24,10 +24,9 @@
     "npm": ">=10.0.0"
   },
   "packageManager": "npm@10.9.0",
+  "comment:overrides": "Force a single React 19 runtime so the web (Next 15) production build has no duplicate-React/useContext crash from hoisted libs like @tanstack/react-query. @types/react is intentionally NOT overridden so the mobile app (Expo 51 / RN 0.74) keeps its React 18 *types* and typechecks cleanly. Mobile's runtime needs an Expo 53 / RN 0.79 upgrade to be React 19-compatible (tracked follow-up).",
   "overrides": {
-    "react": "19.2.5",
-    "react-dom": "19.2.5",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
   }
 }

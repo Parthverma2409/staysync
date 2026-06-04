@@ -30,7 +30,7 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Public routes — no auth required
-  const isPublic = pathname.startsWith('/auth') || pathname.startsWith('/guest')
+  const isPublic = pathname.startsWith('/auth') || pathname.startsWith('/guest') || pathname.startsWith('/api/')
 
   // Redirect unauthenticated users to /auth (except public routes)
   if (!user && !isPublic) {

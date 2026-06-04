@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
 import { formatDate } from '@staysync/shared'
@@ -114,7 +114,7 @@ export function CheckOutModal({ booking, onClose, onSuccess }: CheckOutModalProp
   const [invoiceError, setInvoiceError] = useState<string | null>(null)
 
   // Fetch invoice preview on mount
-  useState(() => {
+  useEffect(() => {
     setLoadingInvoice(true)
     supabase.functions.invoke('checkout-invoice', { body: { booking_id: booking.id } })
       .then(({ data, error }) => {
@@ -126,7 +126,8 @@ export function CheckOutModal({ booking, onClose, onSuccess }: CheckOutModalProp
         }
       })
       .finally(() => setLoadingInvoice(false))
-  })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const mutation = useMutation({
     mutationFn: async () => {

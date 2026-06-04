@@ -90,7 +90,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
 **Web** — copy `apps/web/.env.example` to `apps/web/.env.local`:
 ```
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
 SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 ```
 
@@ -184,3 +184,4 @@ Please use [GitHub Issues](../../issues) to report bugs or request features. Inc
 ## License
 
 MIT
+  
